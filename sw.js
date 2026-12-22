@@ -1,5 +1,5 @@
 /* Gestão Escolar PWA — cache do app shell. Ao publicar mudanças, aumente CACHE_VERSION. */
-const CACHE_VERSION = "gestao-escolar-v8";
+const CACHE_VERSION = "gestao-escolar-v9";
 const APP_SHELL = [
   "./",
   "index.html",
