@@ -1,5 +1,5 @@
 /* Recreação Baby PWA — cache do app shell. Ao publicar mudanças, aumente CACHE_VERSION. */
-const CACHE_VERSION = "recreacao-baby-v2";
+const CACHE_VERSION = "recreacao-baby-v7";
 const APP_SHELL = [
   "./",
   "index.html",
@@ -7,7 +7,8 @@ const APP_SHELL = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/maskable-512.png",
-  "icons/apple-touch-icon.png"
+  "icons/apple-touch-icon.png",
+  "icons/logo-escola.png"
 ];
 
 self.addEventListener("install", (event) => {

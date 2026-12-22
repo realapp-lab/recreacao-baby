@@ -44,13 +44,13 @@ button{cursor:pointer}
 .box h2{font-size:1.5rem}
 .sm{color:var(--mute);font-size:.92rem}
 .logo{display:flex;align-items:center;gap:12px}
-.logo i{width:48px;height:48px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-style:normal;font-size:1.5rem;flex:none}
+.logo .brandmark{width:48px;height:48px;object-fit:contain;flex:none;border-radius:10px;background:#fff}
 .logo b{display:block;font-family:Poppins;font-size:1.1rem;line-height:1.15}
 .logo small{color:var(--or);font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
 label{display:block;font-weight:500;margin:12px 0 4px}
 input,select,textarea{width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:#fff}
 textarea{border-radius:18px;min-height:90px;resize:vertical}
-#mat,#pw{text-align:center;letter-spacing:.12em}
+#mat,#pw{text-align:center;letter-spacing:.04em}
 .pri{background:var(--coral);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:700}
 .pri:hover{background:var(--coral2)}
 .pri.w{width:100%;margin-top:16px}
@@ -113,6 +113,7 @@ dialog.wide{max-width:760px}
 .tc{cursor:pointer;transition:box-shadow .15s,transform .15s}
 .tc:hover{box-shadow:0 8px 24px #e05a4718;transform:translateY(-2px)}
 .empty{color:var(--mute);margin:6px 0}
+.event-type{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.72rem;font-weight:700;margin:0 0 4px 0;background:var(--blue);color:var(--blueT)}.event-type.holiday{background:var(--pink);color:var(--pinkT)}.event-type.break{background:var(--yel);color:var(--yelT)}.event-type.commemorative{background:var(--green);color:var(--greenT)}
 @media(max-width:820px){#login{grid-template-columns:1fr}.l-left{min-height:340px}.l-left h1{font-size:2rem}.hello{padding:22px}.area{grid-template-columns:1fr}}
 @media(max-width:700px){
 header{flex-wrap:wrap;gap:6px 8px;padding:8px 12px}
@@ -129,22 +130,22 @@ button:disabled{opacity:.6;cursor:wait}
 
 <section id="login">
   <div class="l-left grad">
-    <div class="logo"><i>☺</i><div><b>Recreação Baby</b><small>Escola infantil</small></div></div>
+    <div class="logo"><img class="brandmark" src="icons/logo-escola.png" alt=""><div><b>Recreação Baby</b><small>Escola infantil</small></div></div>
     <div><h1>Onde a infância floresce com carinho 💛</h1>
     <p>Acompanhe a agenda do seu pequeno, o boletim pedagógico e as mensalidades em um só lugar — com todo o cuidado da nossa equipe.</p>
-    <p style="font-size:2rem;margin:14px 0 0">🧸 🎈 ✨</p></div>
+    <p style="font-size:2rem;margin:14px 0 0">🎈 📚 ✨</p></div>
   </div>
   <div class="l-right">
     <div class="box">
       <h2>Entrar no app</h2>
-      <p class="sm">Responsáveis: usuário e senha são a <b>matrícula do aluno</b> (ex.: 2026-0001). Diretoria: use o <b>e-mail</b> e a senha da sua conta. 💛</p>
-      <label for="mat">👤 E-mail (direção) ou matrícula</label>
-      <input id="mat" placeholder="seu@email.com ou 2026-0001" autocomplete="username" autocapitalize="off">
+      <p class="sm">Direção: entre com o e-mail e a senha cadastrados. Responsáveis: digite a matrícula completa (ex.: RB2026-0001); o sistema identifica a escola automaticamente. A senha inicial é a matrícula e pode ser alterada no app. 💛</p>
+      <label for="mat">👤 E-mail da direção ou matrícula do aluno</label>
+      <input id="mat" placeholder="direcao@email.com ou RB2026-0001" autocomplete="username" autocapitalize="off">
       <label for="pw">🔑 Senha</label>
-      <input id="pw" type="password" placeholder="Responsáveis: repita a matrícula" autocomplete="current-password">
+      <input id="pw" type="password" placeholder="Sua senha" autocomplete="current-password">
       <p class="err" id="err" role="alert"></p>
       <button class="pri w" id="go" style="margin-top:4px">Entrar</button>
-      <button class="ghost w" id="newdir" type="button">🏫 Criar conta da direção</button>
+      <button class="ghost w" id="newdir" type="button">🏫 Cadastrar uma escola</button>
       <button class="ghost w" id="esq" type="button">Esqueci a senha (direção)</button>
     </div>
     <button class="pri inst" type="button" style="width:100%;max-width:450px">📲 Instalar o app</button>
@@ -154,10 +155,11 @@ button:disabled{opacity:.6;cursor:wait}
 
 <div id="app" class="hide">
   <header>
-    <div class="logo"><i style="width:36px;height:36px;font-size:1.1rem">☺</i><div><b style="font-size:.95rem">Recreação Baby</b></div></div>
+    <div class="logo"><img class="brandmark" src="icons/logo-escola.png" alt="" style="width:36px;height:36px"><div><b id="schoolBrand" style="font-size:.95rem">Recreação Baby</b></div></div>
     <nav id="nav"></nav>
     <span class="pill" id="who"></span>
     <button class="ghost inst hide" type="button">📲 Instalar</button>
+    <button class="ghost hide" id="changePw" type="button">🔒 Alterar senha</button>
     <button class="ghost" id="out" aria-label="Sair">⎋</button>
   </header>
   <main id="pg"></main>
@@ -167,8 +169,8 @@ button:disabled{opacity:.6;cursor:wait}
 <script type="module">
 import {firebaseConfig} from "./firebase-config.js";
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,deleteUser,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,query,where,doc,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,deleteUser,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,query,where,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -184,62 +186,185 @@ const DISC_FUND=["Português","Matemática","História","Geografia","Ciências",
 const DISC_PADRAO={"Maternal I":DISC_INF,"Maternal II":DISC_INF,"Maternal III":DISC_INF,"Pré-1":DISC_INF,"Pré-2":DISC_INF,"1º Ano":DISC_FUND,"2º Ano":DISC_FUND,"Reforço":[]};
 const discDe=t=>{const L=[...(DISC_PADRAO[t]||[])];db.disc.forEach(d=>{if((d.turmas||[]).includes(t)&&!L.some(n=>n.toLowerCase()===d.nome.toLowerCase()))L.push(d.nome)});return L};
 const ICONES=["🍎","🧩","🌙","🎨","🎂","📢","🎵","🌳"];
+const dataISO=(y,m,d)=>`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+function pascoaISO(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;
+  return dataISO(y,mes,dia);
+}
+function deslocarISO(iso,delta){const d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+delta);return dataISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
+function segundoDomingo(y,m){const primeiro=new Date(Date.UTC(y,m-1,1)).getUTCDay();return 1+((7-primeiro)%7)+7}
+function eventosPadraoAno(y){
+  const L=[];
+  const add=(data,titulo,tipo,txt="")=>{
+    const existente=L.find(e=>e.data===data);
+    if(existente){existente.titulo+=` • ${titulo}`;existente.txt=[existente.txt,txt].filter(Boolean).join(" • ");if(tipo==="Feriado nacional")existente.tipo=tipo;return}
+    L.push({id:`padrao-${data}-${L.length+1}`,data,titulo,tipo,txt,turma:"Geral",automatico:true});
+  };
+  const feriados=[
+    [1,1,"Confraternização Universal"],[4,21,"Tiradentes"],[5,1,"Dia Mundial do Trabalho"],
+    [9,7,"Independência do Brasil"],[10,12,"Nossa Senhora Aparecida"],
+    [11,2,"Finados"],[11,15,"Proclamação da República"],[11,20,"Dia Nacional de Zumbi e da Consciência Negra"],[12,25,"Natal"]
+  ];
+  feriados.forEach(([m,d,n])=>add(dataISO(y,m,d),n,"Feriado nacional"));
+  const pascoa=pascoaISO(y);
+  add(deslocarISO(pascoa,-48),"Carnaval — segunda-feira","Recesso escolar (sugerido)","Data móvel; ajuste conforme o calendário da escola e do município.");
+  add(deslocarISO(pascoa,-47),"Carnaval — terça-feira","Recesso escolar (sugerido)","Data móvel; ajuste conforme o calendário da escola e do município.");
+  add(deslocarISO(pascoa,-2),"Paixão de Cristo / Sexta-feira Santa","Recesso escolar (sugerido)","Data móvel; confirme a regra e o calendário escolar local.");
+  add(pascoa,"Páscoa","Data comemorativa");
+  add(deslocarISO(pascoa,60),"Corpus Christi","Recesso escolar (sugerido)","Data móvel; ajuste conforme o calendário da escola e do município.");
+  [
+    [dataISO(y,3,22),"Dia Mundial da Água"],
+    [dataISO(y,4,18),"Dia Nacional do Livro Infantil"],
+    [dataISO(y,4,19),"Dia dos Povos Indígenas"],
+    [dataISO(y,5,15),"Dia Internacional da Família"],
+    [dataISO(y,6,5),"Dia Mundial do Meio Ambiente"],
+    [dataISO(y,6,24),"Festa Junina — São João"],
+    [dataISO(y,7,26),"Dia dos Avós"],
+    [dataISO(y,8,22),"Dia do Folclore"],
+    [dataISO(y,10,15),"Dia dos Professores"],
+    [dataISO(y,11,19),"Dia da Bandeira"]
+  ].forEach(([data,n])=>add(data,n,"Data comemorativa"));
+  add(dataISO(y,5,segundoDomingo(y,5)),"Dia das Mães","Data comemorativa");
+  add(dataISO(y,8,segundoDomingo(y,8)),"Dia dos Pais","Data comemorativa");
+  add(dataISO(y,10,12),"Dia das Crianças","Data comemorativa");
+  return L.sort((a,b)=>a.data.localeCompare(b.data));
+}
 const dia=d=>d.split("-").reverse().join("/");
 const hojeISO=()=>new Date().toISOString().slice(0,10);
 const mesNome=m=>["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+m.slice(5,7)-1]+"/"+m.slice(0,4);
 
-const sha=async(u,p)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("rb:"+u+":"+p)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-let db={alunos:[],fin:[],bol:{},dir:[],seq:{},posts:[],eventos:[],disc:[]},U=null,pg="inicio",selAl=null,aviso="",pronto=false;
+const sha=async(value)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value))))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let db={alunos:[],fin:[],bol:{},seq:{},posts:[],eventos:[],disc:[]},U=null,pg="inicio",selAl=null,aviso="",pronto=false,anoCalendario=new Date().getFullYear();
 
 /* ===== Banco de dados: Firebase Firestore (coleções alunos, fin, posts, eventos, dir, bol + meta/seq) ===== */
-const COLS=["alunos","fin","posts","eventos","dir","bol","disc"];
+const COLS=["alunos","fin","posts","eventos","bol","disc"];
 const rows=c=>c==="bol"?Object.entries(db.bol).map(([id,v])=>({...v,id})):db[c];
 const clean=x=>JSON.parse(JSON.stringify(x));
 const sj=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
 const merge=(arr,docs)=>{const m=new Map(arr.map(x=>[x.id,x]));return docs.map(d=>{const o=m.get(d.id);if(!o)return d;Object.keys(o).forEach(k=>delete o[k]);return Object.assign(o,d)})};
 const erro=e=>{console.error(e);const m="Falha ao sincronizar com o banco de dados ("+(e.code||e.message)+").";U?alert(m):/^Login/.test($("#err").textContent)||($("#err").textContent=m)};
-let fs,auth,last={},souDir=false,iniciado=false,criando=false,migrando=false,meuUid="";
-const emailDe=m=>m.trim().toLowerCase()+"@resp.recreacaobaby.app";
+let fs,auth,last={},souDir=false,iniciado=false,criando=false,meuUid="",schoolId="",schoolName="",schoolEmail="",schoolCode="";
+const emailNorm=e=>String(e||"").trim().toLowerCase();
+function siglaEscola(nome){
+  const ignorar=new Set(["A","AS","O","OS","DA","DAS","DE","DO","DOS","E"]);
+  const semAcentos=Array.from(String(nome||"").normalize("NFD")).filter(c=>{const cp=c.codePointAt(0);return cp<768||cp>879}).join("");
+  const palavras=semAcentos.toUpperCase().match(/[A-Z0-9]+/g)||[];
+  return palavras.filter(p=>!ignorar.has(p)).map(p=>p[0]).join("")||"ESC";
+}
+async function garantirSiglaEscola(sid,perfil,legado=false){
+  const codigo=String(perfil.schoolCode||siglaEscola(perfil.name)).toUpperCase();
+  const ref=doc(fs,"school_codes",codigo),existente=await getDoc(ref);
+  if(existente.exists()&&existente.data().schoolId!==sid)throw new Error("A sigla "+codigo+" já está em uso por outra instituição. Ajuste a sigla da escola.");
+  const batch=writeBatch(fs);
+  batch.set(doc(fs,"schools",sid),{schoolCode:codigo},{merge:true});
+  if(!existente.exists())batch.set(ref,{schoolId:sid,schoolCode:codigo,name:perfil.name||"Escola",legacyAuth:legado});
+  await batch.commit();
+  return codigo;
+}
+const emailDe=async(sid,mat)=>`r-${(await sha(`${sid}:${String(mat).trim().toLowerCase()}`)).slice(0,40)}@resp.recreacaobaby.app`;
+const emailLegado=mat=>String(mat).trim().toLowerCase()+"@resp.recreacaobaby.app";
+const tenantCollection=c=>collection(fs,"schools",schoolId,c);
+const tenantDoc=(c,id)=>doc(fs,"schools",schoolId,c,id);
+const memberDoc=(sid,id)=>doc(fs,"schools",sid,"members",id);
 $("#go").disabled=$("#newdir").disabled=true;$("#go").textContent="Conectando…";
 function libera(){pronto=true;$("#go").disabled=$("#newdir").disabled=false;$("#go").textContent="Entrar"}
 function ouvir(c){
-  const ref=souDir||c==="posts"||c==="eventos"||c==="disc"?collection(fs,c):query(collection(fs,c),where(c==="alunos"?"uid":"ruid","==",meuUid));
+  const base=tenantCollection(c);
+  const ref=souDir||["posts","eventos","disc"].includes(c)?base:query(base,where(c==="alunos"?"uid":"ruid","==",meuUid));
   onSnapshot(ref,{includeMetadataChanges:true},s=>{
     const docs=s.docs.map(d=>({...d.data(),id:d.id}));
     if(c==="bol")db.bol=Object.fromEntries(docs.map(d=>[d.id,d]));
     else{db[c]=merge(db[c],docs);if(c==="alunos")db.alunos.sort((a,b)=>a.mat.localeCompare(b.mat))}
     last[c]=Object.fromEntries(rows(c).map(x=>[x.id,sj(x)]));
     if(c==="alunos"&&U&&!souDir&&db.alunos[0])U.nome=db.alunos[0].resp;
-    if(souDir&&!s.metadata.fromCache)migrar();
     const ae=document.activeElement,digitando=ae&&ae.closest&&ae.closest("#pg")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);
     if(U&&!$("#dlg").open&&!digitando)draw();
-  },c==="disc"?e=>console.warn("Disciplinas: sem acesso à coleção disc ("+(e.code||e.message)+"). Usando só as disciplinas padrão."):erro);
+  },erro);
 }
-async function contaResp(al){
-  const sa=getAuth(getApps().find(x=>x.name==="sec")||initializeApp(firebaseConfig,"sec")),em=emailDe(al.mat);let id;
+async function contaResp(al,sid=schoolId){
+  const sa=getAuth(getApps().find(x=>x.name==="sec")||initializeApp(firebaseConfig,"sec")),em=await emailDe(sid,al.mat);let id;
   try{id=(await createUserWithEmailAndPassword(sa,em,al.mat)).user.uid}
   catch(e){if(e.code!=="auth/email-already-in-use")throw e;id=(await signInWithEmailAndPassword(sa,em,al.mat)).user.uid}
   await signOut(sa);
-  await setDoc(doc(fs,"resp",id),{id,aluno:al.id,mat:al.mat,nome:al.resp});
+  const mr=memberDoc(sid,id),prior=await getDoc(mr);
+  if(prior.exists()&&prior.data().aluno!==al.id)throw new Error("Esta matrícula já está vinculada a outro cadastro nesta escola.");
+  await setDoc(mr,{id,schoolId:sid,role:"parent",aluno:al.id,mat:al.mat,nome:al.resp,schoolName,schoolEmail});
   return id;
 }
-async function migrar(){
-  if(!souDir||migrando)return;migrando=true;
-  try{
-    for(const a of db.alunos)if(!a.uid){const u=await contaResp(a);await updateDoc(doc(fs,"alunos",a.id),{uid:u});a.uid=u}
-    for(const f of db.fin){const a=aluno(f.aluno);if(a?.uid&&!f.ruid){await updateDoc(doc(fs,"fin",f.id),{ruid:a.uid});f.ruid=a.uid}}
-    for(const [id,b] of Object.entries(db.bol)){const a=aluno(id);if(a?.uid&&!b.ruid){await updateDoc(doc(fs,"bol",id),{ruid:a.uid});b.ruid=a.uid}}
-  }catch(e){erro(e)}finally{migrando=false}
+function aplicarPrefixoMatriculas(alunos,codigo){
+  const sigla=String(codigo||"ESC").toUpperCase(),maximos={};
+  const digitos=s=>s.length>0&&[...s].every(c=>c>="0"&&c<="9");
+  for(const a of alunos){
+    const mat=String(a.mat||"").toUpperCase(),resto=mat.startsWith(sigla)?mat.slice(sigla.length):"",partes=resto.split("-");
+    if(partes.length===2&&partes[0].length===4&&digitos(partes[0])&&partes[1].length>=4&&digitos(partes[1]))maximos[partes[0]]=Math.max(maximos[partes[0]]||0,Number(partes[1])||0);
+  }
+  let alteradas=0;
+  for(const a of alunos){
+    const mat=String(a.mat||"").toUpperCase(),resto=mat.startsWith(sigla)?mat.slice(sigla.length):"",partes=resto.split("-");
+    if(partes.length===2&&partes[0].length===4&&digitos(partes[0])&&partes[1].length>=4&&digitos(partes[1]))continue;
+    const anoAntigo=mat.slice(0,4),ano=mat[4]==="-"&&digitos(anoAntigo)?anoAntigo:String(new Date().getFullYear());
+    maximos[ano]=(maximos[ano]||0)+1;a.mat=sigla+ano+"-"+String(maximos[ano]).padStart(4,"0");alteradas++;
+  }
+  return alteradas;
+}
+async function migrarMatriculasExistentes(sid,perfil){
+  if(perfil.matriculaVersion===2)return 0;
+  const alunosSnap=await getDocs(tenantCollection("alunos")),alunos=alunosSnap.docs.map(d=>({...d.data(),id:d.id}));
+  aplicarPrefixoMatriculas(alunos,schoolCode);
+  let atualizados=0;
+  for(const a of alunos){
+    const original=alunosSnap.docs.find(d=>d.id===a.id)?.data()||{},mudouMat=String(original.mat||"").toUpperCase()!==a.mat,uidAntigo=original.uid||"";
+    if(!mudouMat&&uidAntigo)continue;
+    const uidNovo=await contaResp({id:a.id,mat:a.mat,resp:a.resp},sid);
+    await updateDoc(tenantDoc("alunos",a.id),{mat:a.mat,uid:uidNovo});
+    const fsnap=await getDocs(query(tenantCollection("fin"),where("aluno","==",a.id)));
+    for(const f of fsnap.docs)await updateDoc(f.ref,{ruid:uidNovo});
+    const bRef=tenantDoc("bol",a.id),bSnap=await getDoc(bRef);if(bSnap.exists())await updateDoc(bRef,{ruid:uidNovo});
+    if(uidAntigo&&uidAntigo!==uidNovo)await deleteDoc(memberDoc(sid,uidAntigo)).catch(()=>{});
+    atualizados++;
+  }
+  await updateDoc(doc(fs,"schools",sid),{matriculaVersion:2});
+  return atualizados;
+}
+async function migrarLegado(sid,school){
+  schoolId=sid;schoolName=school.name||"Recreação Baby";schoolEmail=emailNorm(school.email||auth.currentUser?.email);souDir=true;U={role:"dir",nome:school.ownerName||auth.currentUser?.email||"Direção"};
+  schoolCode=await garantirSiglaEscola(sid,{...school,name:schoolName,schoolCode:schoolCode||school.schoolCode});
+  $("#err").textContent="Copiando os dados antigos para o espaço da escola; os originais serão mantidos…";
+  const source={};
+  for(const c of ["alunos","fin","posts","eventos","bol","disc"]){
+    try{const snap=await getDocs(collection(fs,c));source[c]=snap.docs.map(d=>({...d.data(),id:d.id}));}
+    catch(e){if(c==="disc"&&e.code==="permission-denied"){source[c]=[];continue}throw e}
+  }
+  const alunos=source.alunos||[],matriculasAtualizadas=aplicarPrefixoMatriculas(alunos,schoolCode);
+  if(matriculasAtualizadas)aviso=`${matriculasAtualizadas} matrícula(s) foram atualizadas com a sigla da escola. A direção deve informar aos responsáveis a nova matrícula e a senha inicial.`;
+  const porAluno=new Map(alunos.map(a=>[a.id,a]));
+  for(const a of alunos){
+    a.uid=await contaResp(a,sid);
+    await setDoc(memberDoc(sid,a.uid),{id:a.uid,schoolId:sid,role:"parent",aluno:a.id,mat:a.mat,nome:a.resp,schoolName,schoolEmail});
+  }
+  for(const f of source.fin||[]){const a=porAluno.get(f.aluno);if(a?.uid)f.ruid=a.uid;}
+  for(const b of source.bol||[]){const a=porAluno.get(b.id);if(a?.uid)b.ruid=a.uid;}
+  const rowsToCopy=[];
+  for(const c of ["alunos","fin","posts","eventos","bol","disc"]){for(const x of source[c]||[])rowsToCopy.push([c,x.id,x]);}
+  for(let i=0;i<rowsToCopy.length;i+=400){
+    const batch=writeBatch(fs);
+    for(const [c,id,data] of rowsToCopy.slice(i,i+400))batch.set(tenantDoc(c,id),clean(data));
+    await batch.commit();
+  }
+  try{const seq=await getDoc(doc(fs,"meta","seq"));if(seq.exists())await setDoc(doc(fs,"schools",sid,"meta","seq"),seq.data());}catch(e){console.warn("Sequência antiga não copiada:",e)}
+  await updateDoc(doc(fs,"schools",sid),{migrationStatus:"ready",migratedAt:new Date().toISOString(),matriculaVersion:2});
+  await setDoc(doc(fs,"school_lookup",schoolEmail),{schoolId:sid,name:schoolName,email:schoolEmail,legacyAuth:true});
 }
 function save(){
   const w=[];
   COLS.forEach(c=>{
     const cur={},prev=last[c]||{};
-    rows(c).forEach(x=>{const j=sj(x);cur[x.id]=j;if(j!==prev[x.id])w.push(setDoc(doc(fs,c,x.id),clean(x)))});
-    for(const id in prev)if(!(id in cur))w.push(deleteDoc(doc(fs,c,id)));
+    rows(c).forEach(x=>{const j=sj(x);cur[x.id]=j;if(j!==prev[x.id])w.push(setDoc(tenantDoc(c,x.id),clean(x)))});
+    for(const id in prev)if(!(id in cur))w.push(deleteDoc(tenantDoc(c,id)));
     last[c]=cur;
   });
-  const q=sj(db.seq);if(souDir&&q!==last.seq){last.seq=q;w.push(setDoc(doc(fs,"meta","seq"),clean(db.seq)))}
+  const q=sj(db.seq);if(souDir&&q!==last.seq){last.seq=q;w.push(setDoc(doc(fs,"schools",schoolId,"meta","seq"),clean(db.seq)))}
   Promise.all(w).catch(erro);
   return true;
 }
@@ -249,73 +374,123 @@ else{
   fs=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
   setTimeout(()=>{if(!pronto){libera();if(!$("#err").textContent)$("#err").textContent="Sem resposta do servidor. Confira a internet e se o Firestore foi criado no console do Firebase."}},6000);
   auth=getAuth(fbApp);
-  const iniciar=()=>{iniciado=true;COLS.filter(c=>souDir||c!=="dir").forEach(ouvir);if(souDir)onSnapshot(doc(fs,"meta","seq"),s=>{db.seq=s.exists()?s.data():{};last.seq=sj(db.seq)},erro)};
+  const iniciar=()=>{iniciado=true;COLS.forEach(ouvir);if(souDir)onSnapshot(doc(fs,"schools",schoolId,"meta","seq"),s=>{db.seq=s.exists()?s.data():{};last.seq=sj(db.seq)},erro)};
   onAuthStateChanged(auth,async u=>{
     if(criando)return;
     if(!u){libera();return}
     if(iniciado)return;
     try{
-      const d=await getDoc(doc(fs,"dir",u.uid));
-      if(d.exists()){souDir=true;U={role:"dir",nome:d.data().nome||u.email}}
-      else{
-        const r=await getDoc(doc(fs,"resp",u.uid));
-        if(!r.exists()){await signOut(auth);$("#err").textContent="Esta conta não tem acesso ao app. Na coleção dir do Firestore, o ID do documento precisa ser exatamente este UID: "+u.uid;return}
-        meuUid=u.uid;U={role:"resp",nome:r.data().nome||""};
+      const own=await getDoc(doc(fs,"schools",u.uid));
+      if(own.exists()){
+        schoolId=u.uid;schoolName=own.data().name||"Recreação Baby";schoolEmail=emailNorm(own.data().email||u.email);souDir=true;U={role:"dir",nome:own.data().ownerName||u.email||"Direção"};
+        schoolCode=await garantirSiglaEscola(u.uid,own.data());
+        if(own.data().migrationStatus==="migrating")await migrarLegado(u.uid,{...own.data(),schoolCode});
+        else{const n=await migrarMatriculasExistentes(u.uid,own.data());if(n)aviso=`${n} matrícula(s) antiga(s) foram atualizadas com a sigla da escola. A direção deve informar aos responsáveis a nova matrícula e a senha inicial.`}
+      }else{
+        let sid=sessionStorage.getItem("rb.schoolId")||"";
+        if(!sid){
+          const old=await getDoc(doc(fs,"dir",u.uid));
+          if(old.exists()){
+            sid=u.uid;schoolEmail=emailNorm(u.email);schoolName=old.data().schoolName||old.data().nomeEscola||"Recreação Baby";const ownerName=old.data().nome||u.email||"Direção";
+            const profile={id:sid,ownerUid:sid,name:schoolName,email:schoolEmail,ownerName,migrationStatus:"migrating",createdAt:new Date().toISOString()};
+            await setDoc(doc(fs,"schools",sid),profile);
+            await setDoc(doc(fs,"school_lookup",schoolEmail),{schoolId:sid,name:schoolName,email:schoolEmail,legacyAuth:true});
+            await migrarLegado(sid,profile);
+          }
+        }
+        if(sid&&sid===u.uid){schoolId=sid;souDir=true;U={role:"dir",nome:schoolName||u.email||"Direção"}}
+        else{
+          if(!sid){await signOut(auth);$("#err").textContent="Esta conta não está vinculada a uma escola. Cadastre a instituição ou entre com o e-mail da direção.";return}
+          const m=await getDoc(memberDoc(sid,u.uid));
+          if(!m.exists()||m.data().role!=="parent"){sessionStorage.removeItem("rb.schoolId");await signOut(auth);$("#err").textContent="Esse acesso não está vinculado à escola informada. Confira o e-mail institucional e a matrícula.";return}
+          schoolId=sid;schoolName=m.data().schoolName||"Escola";schoolEmail=m.data().schoolEmail||"";meuUid=u.uid;U={role:"resp",nome:m.data().nome||""};
+        }
       }
-    }catch(e){console.error(e);libera();$("#err").textContent="Sem permissão para ler o cadastro da conta ("+(e.code||e.message)+"). Publique as regras do Firestore (arquivo firestore.rules). UID desta conta: "+u.uid;return}
-    iniciar();libera();$("#login").classList.add("hide");$("#app").classList.remove("hide");pg="inicio";draw();
+    }catch(e){console.error(e);libera();$("#err").textContent="Não foi possível verificar ou preparar o espaço da escola ("+(e.code||e.message)+"). Os dados antigos não são apagados; confira as regras do Firestore e tente novamente.";return}
+    sessionStorage.removeItem("rb.schoolId");iniciar();libera();$("#login").classList.add("hide");$("#app").classList.remove("hide");pg="inicio";draw();
   });
 }
 const avisoHTML=()=>{const t=aviso;aviso="";return t?`<div class="flash" role="status">${esc(t)}</div>`:""};
 const pendentes=()=>dir()?db.fin.filter(f=>f.comp?.st==="pend").length:0;
 const dir=()=>U.role==="dir";
-const meus=()=>dir()?db.alunos:db.alunos.filter(a=>a.resp===U.nome);
+const meus=()=>dir()?db.alunos:db.alunos.filter(a=>a.uid===meuUid);
 const aluno=id=>db.alunos.find(a=>a.id===id);
 const visivel=p=>dir()||p.turma==="Geral"||meus().some(a=>a.turma===p.turma);
 const status=f=>f.pago?["Pago","t-ok"]:f.comp?.st==="pend"?["Aguardando confirmação","t-wait"]:f.venc<hojeISO()?["Atrasado","t-late"]:["Em aberto","t-op"];
 
-/* login */
+/* login e cadastro de instituições */
 async function entrar(u,p){
   if(!pronto)return;
   u=(u||"").trim();p=(p||"").trim();
   if(!u||!p){$("#err").textContent="Informe o usuário e a senha.";return}
   $("#err").textContent="Entrando…";
-  try{await signInWithEmailAndPassword(auth,u.includes("@")?u.toLowerCase():emailDe(u),p);location.reload()}
-  catch(e){$("#err").textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(e.code)?"Usuário ou senha incorretos. Responsáveis: use a matrícula do aluno nos dois campos. Direção: use o e-mail.":e.code==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos e tente de novo.":e.code==="auth/operation-not-allowed"?"Ative o login por E-mail/senha no Firebase (Authentication > Sign-in method).":"Não foi possível entrar ("+(e.code||e.message)+")."}
+  try{
+    if(u.includes("@")){
+      sessionStorage.removeItem("rb.schoolId");
+      await signInWithEmailAndPassword(auth,emailNorm(u),p);
+    }else{
+      u=u.toUpperCase();
+      const match=u.match(/^([A-Z0-9]+)\d{4}-\d{4,}$/);
+      if(!match){$("#err").textContent="Digite a matrícula completa, incluindo a sigla da escola (ex.: RB2026-0001).";return}
+      const codigo=match[1],ref=await getDoc(doc(fs,"school_codes",codigo));
+      if(!ref.exists()){$("#err").textContent="Não encontramos uma escola para essa sigla. Confira a matrícula com a direção.";return}
+      const sid=ref.data().schoolId;
+      if(!sid){$("#err").textContent="O cadastro dessa escola está incompleto. Peça à direção para conferir a configuração.";return}
+      sessionStorage.setItem("rb.schoolId",sid);
+      try{await signInWithEmailAndPassword(auth,await emailDe(sid,u),p)}
+      catch(first){if(!ref.data().legacyAuth)throw first;await signInWithEmailAndPassword(auth,emailLegado(u),p)}
+    }
+  }catch(e){sessionStorage.removeItem("rb.schoolId");$("#err").textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(e.code)?"Usuário ou senha incorretos. Confira a matrícula completa e sua senha.":e.code==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos e tente de novo.":e.code==="auth/operation-not-allowed"?"Ative o login por E-mail/senha no Firebase (Authentication > Sign-in method).":"Não foi possível entrar ("+(e.code||e.message)+")."}
 }
 const tentar=()=>entrar($("#mat").value,$("#pw").value);
 $("#go").onclick=tentar;
 $("#mat").onkeydown=$("#pw").onkeydown=e=>{if(e.key==="Enter")tentar()};
-$("#out").onclick=()=>signOut(auth).then(()=>location.reload());
+$("#out").onclick=()=>{sessionStorage.removeItem("rb.schoolId");signOut(auth).then(()=>location.reload())};
+$("#changePw").onclick=()=>dlg(`<h2>🔒 Alterar minha senha</h2><p class="sm">A matrícula continuará sendo seu usuário. Depois da troca, use a nova senha para entrar.</p><label for="oldpw">Senha atual</label><input id="oldpw" name="oldpw" type="password" autocomplete="current-password"><label for="newpw">Nova senha (mínimo 8 caracteres)</label><input id="newpw" name="newpw" type="password" autocomplete="new-password"><label for="newpw2">Confirmar nova senha</label><input id="newpw2" name="newpw2" type="password" autocomplete="new-password">`,async v=>{
+  if(!v.oldpw||!v.newpw||!v.newpw2)return"Preencha todos os campos.";
+  if(v.newpw.length<8)return"A nova senha precisa ter pelo menos 8 caracteres.";
+  if(v.newpw!==v.newpw2)return"As novas senhas não conferem.";
+  try{const cred=EmailAuthProvider.credential(auth.currentUser.email,v.oldpw);await reauthenticateWithCredential(auth.currentUser,cred);await updatePassword(auth.currentUser,v.newpw);aviso="Senha alterada com sucesso.";draw();return""}
+  catch(e){return e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"A senha atual está incorreta.":e.code==="auth/weak-password"?"Escolha uma senha mais forte.":e.code==="auth/requires-recent-login"?"Saia da conta, entre novamente e tente alterar a senha.":"Não foi possível alterar a senha ("+(e.code||e.message)+")."}
+},"Salvar nova senha");
 async function criarDir(v){
-  const email=v.email.toLowerCase();let c;criando=true;
+  const email=emailNorm(v.email),nomeEscola=v.escola.trim(),codigo=String(v.schoolCode||siglaEscola(nomeEscola)).toUpperCase();
+  const jaExiste=await getDoc(doc(fs,"school_codes",codigo));
+  if(jaExiste.exists())throw `A sigla ${codigo} já está cadastrada. Escolha outra sigla exclusiva para esta instituição.`;
+  let c;criando=true;
   try{c=await createUserWithEmailAndPassword(auth,email,v.senha)}
-  catch(e){criando=false;throw e.code==="auth/email-already-in-use"?"Este e-mail já tem conta. Use Entrar.":e.code==="auth/operation-not-allowed"?"Ative o login por E-mail/senha no Firebase (Authentication > Sign-in method).":"Não foi possível criar a conta ("+(e.code||e.message)+")."}
+  catch(e){criando=false;throw e.code==="auth/email-already-in-use"?"Este e-mail já tem conta. Entre com ele ou use outro endereço.":e.code==="auth/operation-not-allowed"?"Ative o login por E-mail/senha no Firebase (Authentication > Sign-in method).":"Não foi possível criar a conta ("+(e.code||e.message)+")."}
   try{
-    await setDoc(doc(fs,"dir",c.user.uid),{id:c.user.uid,nome:v.nome,email,codigo:v.cod.replace(/\D/g,"")});
-    await setDoc(doc(fs,"dir",c.user.uid),{id:c.user.uid,nome:v.nome,email});
+    const sid=c.user.uid,batch=writeBatch(fs);
+    batch.set(doc(fs,"schools",sid),{id:sid,ownerUid:sid,name:nomeEscola,email,ownerName:v.nome.trim(),schoolCode:codigo,createdAt:new Date().toISOString()});
+    batch.set(doc(fs,"school_lookup",email),{schoolId:sid,name:nomeEscola,email});
+    batch.set(doc(fs,"school_codes",codigo),{schoolId:sid,schoolCode:codigo,name:nomeEscola});
+    await batch.commit();
   }catch(e){
     console.error(e);await deleteUser(c.user).catch(()=>{});criando=false;
-    throw "Código de autorização incorreto (ou o documento config/escola ainda não foi criado no Firestore).";
+    throw e.code==="permission-denied"?"O Firebase recusou o cadastro. Publique as regras atualizadas do Firestore e tente novamente.":"Não foi possível concluir o cadastro da escola ("+(e.code||e.message)+").";
   }
   location.reload();
 }
-$("#newdir").onclick=()=>dlg(`<h2>🏫 Criar conta da direção</h2><p class="sm">Conta com acesso completo: cadastra alunos, publica na agenda, lança o boletim e confere os pagamentos.</p>
-<label for="dn">Seu nome</label><input id="dn" name="nome" autocomplete="name">
-<label for="dm">E-mail</label><input id="dm" name="email" type="email" autocomplete="email" autocapitalize="off">
+$("#newdir").onclick=()=>dlg(`<h2>🏫 Cadastrar uma escola</h2><p class="sm">Cada instituição terá agenda, alunos, boletins e mensalidades separados. O e-mail e a senha cadastrados serão o acesso da direção. A sigla identifica a escola nas matrículas e deve ser exclusiva.</p>
+<label for="sn">Nome da escola</label><input id="sn" name="escola" autocomplete="organization">
+<label for="sc">Sigla da escola (gerada pelo nome)</label><input id="sc" name="schoolCode" maxlength="12" placeholder="Ex.: RB" autocapitalize="characters"><small class="sm">A matrícula terá este formato: SIGLA + ano + sequência (ex.: RB2026-0001).</small>
+<label for="dn">Nome da pessoa responsável pela direção</label><input id="dn" name="nome" autocomplete="name">
+<label for="dm">E-mail da direção (será o e-mail da escola)</label><input id="dm" name="email" type="email" autocomplete="email" autocapitalize="off">
 <label for="ds">Senha (mínimo 6 caracteres)</label><input id="ds" name="senha" type="password" autocomplete="new-password">
-<label for="ds2">Confirmar senha</label><input id="ds2" name="senha2" type="password" autocomplete="new-password">
-<label for="dc">Código de autorização da escola</label><input id="dc" name="cod" type="password" inputmode="numeric" autocomplete="off" spellcheck="false">`,v=>{
-  if(!v.nome||!v.email||!v.senha||!v.cod)return"Preencha todos os campos.";
+<label for="ds2">Confirmar senha</label><input id="ds2" name="senha2" type="password" autocomplete="new-password">`,v=>{
+  if(!v.escola||!v.nome||!v.email||!v.senha)return"Preencha todos os campos.";
+  v.schoolCode=String(v.schoolCode||siglaEscola(v.escola)).trim().toUpperCase();
+  if(!/^[A-Z0-9]{1,12}$/.test(v.schoolCode))return"Use uma sigla de 1 a 12 letras ou números, sem espaços.";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))return"Digite um e-mail válido.";
   if(v.senha.length<6)return"A senha precisa ter pelo menos 6 caracteres.";
   if(v.senha!==v.senha2)return"As senhas não conferem.";
-  $("#err").textContent="Criando conta…";
+  $("#err").textContent="Cadastrando a escola…";
   criarDir(v).catch(m=>$("#err").textContent=m);
-},"Criar conta");
+},"Cadastrar escola");
 $("#esq").onclick=async()=>{
-  const e=$("#mat").value.trim().toLowerCase();
-  if(!e.includes("@")){$("#err").textContent="Digite o e-mail da direção no campo acima e toque de novo.";return}
+  const e=emailNorm($("#mat").value);
+  if(!e.includes("@")){$("#err").textContent="Para redefinir a senha da direção, digite o e-mail cadastrado no campo de usuário.";return}
   try{await sendPasswordResetEmail(auth,e);$("#err").textContent="Se esse e-mail tiver conta, enviamos o link para criar uma nova senha."}
   catch(x){$("#err").textContent="Não foi possível enviar ("+(x.code||x.message)+")."}
 };
@@ -323,27 +498,29 @@ $("#esq").onclick=async()=>{
 function dlg(html,ok,lbl){
   $("#fm").innerHTML=html+'<p class="err" id="de"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="ghost" id="dx">Cancelar</button><button type="button" class="pri" id="dk">'+(lbl||"Salvar")+'</button></div>';
   $("#dlg").showModal();$("#fm").onsubmit=e=>{e.preventDefault();$("#dk").click()};$("#dx").onclick=()=>$("#dlg").close();
-  $("#dk").onclick=()=>{const v=Object.fromEntries([...$("#fm").elements].filter(e=>e.name).map(e=>[e.name,e.value.trim()]));const r=ok(v);if(r)$("#de").textContent=r;else $("#dlg").close()};
+  $("#dk").onclick=async()=>{const b=$("#dk");b.disabled=true;const v=Object.fromEntries([...$("#fm").elements].filter(e=>e.name).map(e=>[e.name,e.value.trim()]));try{const r=await ok(v);if(r)$("#de").textContent=r;else $("#dlg").close()}catch(e){$("#de").textContent=String(e.message||e)}finally{b.disabled=false}};
 }
 
 /* layout */
 const PAGES=[["inicio","🏠 Início"],["agenda","✨ Agenda"],["calendario","🗓 Calendário"],["boletim","📖 Boletim"],["financeiro","💳 Financeiro"],["alunos","👥 Alunos & Turmas",1],["painel","🏫 Painel de Turmas",1],["disciplinas","📚 Disciplinas",1]];
 function draw(){
   $("#who").innerHTML=esc(U.nome)+`<span class="badge">${dir()?"Diretoria":"Responsável"}</span>`;
+  $("#changePw").classList.toggle("hide",dir());
+  $("#schoolBrand").textContent=schoolName||"Recreação Baby";
   $("#nav").innerHTML=PAGES.filter(p=>dir()||!p[2]).map(p=>`<button class="${p[0]===pg?"on":""}" data-g="${p[0]}">${p[1]}${p[0]==="financeiro"&&pendentes()?`<span class="badge">${pendentes()}</span>`:""}</button>`).join("");
   $("#pg").innerHTML=({inicio,agenda,calendario,boletim,financeiro,alunos,painel,disciplinas})[pg]();
 }
 $("#nav").onclick=e=>{const b=e.target.closest("[data-g]");if(b){pg=b.dataset.g;draw();scrollTo(0,0)}};
 const empty=t=>`<p class="empty">${t}</p>`;
 const postHTML=(p,del)=>`<div class="item"><span class="ic">${p.ic}</span><div><b>${esc(p.titulo)}</b><br><small>${dia(p.data)} • ${esc(p.turma)}</small>${p.txt?`<div class="sm">${esc(p.txt)}</div>`:""}</div>${del?`<button class="x" data-a="pdel" data-i="${p.id}" aria-label="Excluir">🗑</button>`:""}</div>`;
-const evHTML=(e,del)=>`<div class="item ${e.data<hojeISO()?"past":""}"><span class="ic">🎉</span><div><b>${esc(e.titulo)}</b><br><small>${dia(e.data)} • ${esc(e.turma)}</small>${e.txt?`<div class="sm">${esc(e.txt)}</div>`:""}</div>${del?`<button class="x" data-a="edel" data-i="${e.id}" aria-label="Excluir">🗑</button>`:""}</div>`;
+const evHTML=(e,del)=>{const tipo=e.tipo||"Evento escolar",classe=tipo.includes("Feriado")?"holiday":tipo.includes("Recesso")?"break":tipo.includes("comemorativa")?"commemorative":"";return`<div class="item ${e.data<hojeISO()?"past":""}"><span class="ic">${tipo.includes("Feriado")?"🏖️":tipo.includes("Recesso")?"📅":"🎉"}</span><div><span class="event-type ${classe}">${esc(tipo)}</span><br><b>${esc(e.titulo)}</b><br><small>${dia(e.data)} • ${esc(e.turma||"Geral")}</small>${e.txt?`<div class="sm">${esc(e.txt)}</div>`:""}</div>${del&&!e.automatico?`<button class="x" data-a="edel" data-i="${e.id}" aria-label="Excluir">🗑</button>`:""}</div>`};
 
 function inicio(){
   const ids=meus().map(a=>a.id),F=db.fin.filter(f=>ids.includes(f.aluno)&&!f.pago),H=hojeISO();
   const prox=db.eventos.filter(e=>e.data>=H&&visivel(e)).sort((a,b)=>a.data.localeCompare(b.data));
   const ult=db.posts.filter(visivel).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
   const dt=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  return`<section class="hello grad"><small>${dt}</small><h1>Olá, ${dir()?"Direção":esc(U.nome.split(" ")[0])}! 👋</h1><div class="sm" style="font-size:1rem">Tudo pronto para mais um dia de brincadeiras e aprendizado por aqui.</div></section>
+  return`<section class="hello grad"><small>${dt}</small><h1>Olá, ${dir()?"Direção":esc(U.nome.split(" ")[0])}! 👋</h1><div class="sm" style="font-size:1rem">Tudo pronto para mais um dia de brincadeiras e aprendizado por aqui.</div></section>${avisoHTML()}
   ${pendentes()?`<div class="alerta"><span>🧾 ${pendentes()} comprovante(s) aguardando sua confirmação</span><button class="pri s" data-g="financeiro">Conferir</button></div>`:""}
   <div class="stats">${dir()?`<button type="button" class="st" data-g="alunos" style="background:var(--blue);color:var(--blueT)"><span class="e">🧒</span><b>${ids.length}</b><span>Alunos matriculados</span></button>`:""}
   <button type="button" class="st" data-g="financeiro" style="background:var(--yel);color:var(--yelT)"><span class="e">💛</span><b>${brl(F.reduce((s,f)=>s+f.valor,0))}</b><span>Mensalidades em aberto</span></button>
@@ -357,8 +534,15 @@ function agenda(){
   return`<section class="card"><div class="hd"><h2>✨ Agenda</h2></div>${dir()?`<div class="row"><div><label for="pt">Título</label><input id="pt"></div><div><label for="pu">Turma</label><select id="pu"><option>Geral</option>${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select></div><div><label for="pi">Ícone</label><select id="pi">${ICONES.map(i=>`<option>${i}</option>`).join("")}</select></div></div><label for="px">Recado</label><textarea id="px"></textarea><p><button class="pri" data-a="padd">Publicar na agenda</button></p>`:""}${L.map(p=>postHTML(p,dir())).join("")||empty("Nada publicado ainda.")}</section>`;
 }
 function calendario(){
-  const L=[...db.eventos].filter(visivel).sort((a,b)=>a.data.localeCompare(b.data));
-  return`<section class="card"><div class="hd"><h2>🗓 Calendário</h2></div>${dir()?`<div class="row"><div><label for="et">Evento</label><input id="et"></div><div><label for="ed">Data</label><input id="ed" type="date" value="${hojeISO()}"></div><div><label for="eu">Turma</label><select id="eu"><option>Geral</option>${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select></div></div><label for="ex">Detalhes</label><textarea id="ex" style="min-height:60px"></textarea><p><button class="pri" data-a="eadd">Adicionar evento</button></p>`:""}${L.map(e=>evHTML(e,dir())).join("")||empty("Nenhum evento cadastrado.")}</section>`;
+  const anoAtual=new Date().getFullYear(),anos=new Set([anoAtual-1,anoAtual,anoAtual+1,anoAtual+2,anoAtual+3]);
+  db.eventos.forEach(e=>{const y=parseInt((e.data||"").slice(0,4),10);if(Number.isFinite(y))anos.add(y)});
+  if(!anos.has(anoCalendario))anoCalendario=anoAtual;
+  const opcoes=[...anos].sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===anoCalendario?"selected":""}>${y}</option>`).join("");
+  const salvos=db.eventos.filter(e=>(e.data||"").startsWith(String(anoCalendario)+"-")&&visivel(e));
+  const chave=e=>`${e.data}|${String(e.titulo||"").trim().toLocaleLowerCase("pt-BR")}`;
+  const existentes=new Set(salvos.map(chave));
+  const L=[...salvos,...eventosPadraoAno(anoCalendario).filter(e=>!existentes.has(chave(e)))].sort((a,b)=>a.data.localeCompare(b.data)||a.titulo.localeCompare(b.titulo,"pt-BR"));
+  return`<section class="card"><div class="hd"><h2>🗓 Calendário</h2><label style="display:flex;align-items:center;gap:8px;margin:0">Ano <select id="eyear" aria-label="Ano do calendário" style="width:auto;min-width:100px">${opcoes}</select></label></div><p class="sm">Feriados nacionais e datas comemorativas aparecem automaticamente. Carnaval, Paixão de Cristo e Corpus Christi estão marcados como recesso sugerido; datas municipais e calendário próprio da escola precisam ser conferidos.</p>${dir()?`<p><button class="ghost" data-a="eimport">Salvar datas sugeridas de ${anoCalendario} na agenda da escola</button></p><div class="row"><div><label for="et">Evento</label><input id="et"></div><div><label for="ed">Data</label><input id="ed" type="date" value="${hojeISO()}"></div><div><label for="eu">Turma</label><select id="eu"><option>Geral</option>${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select></div></div><div class="row"><div><label for="ety">Categoria</label><select id="ety"><option>Evento escolar</option><option>Feriado</option><option>Data comemorativa</option><option>Recesso escolar</option></select></div></div><label for="ex">Detalhes</label><textarea id="ex" style="min-height:60px"></textarea><p><button class="pri" data-a="eadd">Adicionar evento</button></p>`:""}${L.map(e=>evHTML(e,dir())).join("")||empty("Nenhum evento cadastrado para este ano.")}</section>`;
 }
 function fmtNota(v){return(Math.round(v*10)/10).toFixed(1).replace(".",",")}
 function mediaNotas(arr){const v=(arr||[]).filter(x=>x!==""&&x!=null&&!isNaN(parseFloat(x))).map(x=>parseFloat(x));return{v:v.length?v.reduce((p,q)=>p+q,0)/v.length:null,parcial:v.length<4}}
@@ -429,13 +613,13 @@ const mensalDe=a=>a.mensal||VAL[a.turma]||0;
 const mesesDe=()=>{const h=new Date();let a=h.getFullYear(),m=h.getMonth()+1+(h.getDate()>10?1:0);if(m>12){m=1;a++}const L=[];for(;m<=12;m++)L.push(a+"-"+String(m).padStart(2,"0"));return L};
 const resumoMensal=()=>{const M=meus();if(!M.length)return"";const tot=M.reduce((s,a)=>s+mensalDe(a),0);return`<div class="item" style="flex-wrap:wrap"><span class="ic">💛</span><div><b>${dir()?"Total de mensalidades por mês":"Mensalidade"}: ${brl(tot)}</b><div class="chips">${M.map(a=>`<span style="background:var(--yel);color:var(--yelT)">${esc(a.nome)} — ${brl(mensalDe(a))}</span>`).join("")}</div></div></div>`};
 function formAluno(a,mat){
-  return`<h2>${a?"Editar aluno":"Novo aluno"}</h2><label>Nome da criança</label><input name="nome" value="${esc(a?.nome)}"><label for="nc">Data de nascimento</label><input id="nc" name="nasc" type="date" value="${esc(a?.nasc)}"><label>Turma</label><select name="turma">${(a?.turma&&!TURMAS.includes(a.turma)?[a.turma,...TURMAS]:TURMAS).map(t=>`<option ${t===a?.turma?"selected":""}>${esc(t)}</option>`).join("")}</select><p class="sm" id="dsc" style="margin:6px 0 0">📚 Disciplinas: ${esc(discDe(a?.turma||TURMAS[0]).join(", "))||"nenhuma"}</p><label for="tn">Turno</label><select id="tn" name="turno"><option value="">Selecione…</option>${TURNOS.map(t=>`<option ${t===a?.turno?"selected":""}>${t}</option>`).join("")}</select><label for="mae">Nome da mãe</label><input id="mae" name="mae" autocomplete="off" value="${esc(a?.mae)}"><label for="pai">Nome do pai</label><input id="pai" name="pai" autocomplete="off" value="${esc(a?.pai)}"><label for="rs">Responsável (usuário no app)</label><input id="rs" name="resp" value="${esc(a?.resp)}"><label for="mv">Valor da mensalidade (R$)</label><input id="mv" name="mensal" inputmode="decimal" ${a?"":'data-auto="1"'} value="${(a?mensalDe(a):VAL[TURMAS[0]]).toFixed(2).replace(".",",")}"><label for="tl">Telefone de contato</label><input id="tl" name="tel" type="tel" inputmode="tel" placeholder="(21) 99999-9999" value="${esc(a?.tel)}"><label for="en">Endereço</label><input id="en" name="end" autocomplete="off" placeholder="Rua, número, bairro, cidade" value="${esc(a?.end)}"><label for="ob2">Observações</label><textarea id="ob2" name="obs" style="min-height:70px" placeholder="Alergias, restrições, autorizados a buscar, etc.">${esc(a?.obs)}</textarea><label for="mt">Matrícula</label><input id="mt" value="${esc(a?a.mat:mat)}" readonly style="background:var(--cream);text-align:center;letter-spacing:.12em"><p class="sm">${a?"A matrícula não pode ser alterada.":"Gerada automaticamente (ano-número). Será o login e a senha do responsável."}</p>`;
+  return`<h2>${a?"Editar aluno":"Novo aluno"}</h2><label>Nome da criança</label><input name="nome" value="${esc(a?.nome)}"><label for="nc">Data de nascimento</label><input id="nc" name="nasc" type="date" value="${esc(a?.nasc)}"><label>Turma</label><select name="turma">${(a?.turma&&!TURMAS.includes(a.turma)?[a.turma,...TURMAS]:TURMAS).map(t=>`<option ${t===a?.turma?"selected":""}>${esc(t)}</option>`).join("")}</select><p class="sm" id="dsc" style="margin:6px 0 0">📚 Disciplinas: ${esc(discDe(a?.turma||TURMAS[0]).join(", "))||"nenhuma"}</p><label for="tn">Turno</label><select id="tn" name="turno"><option value="">Selecione…</option>${TURNOS.map(t=>`<option ${t===a?.turno?"selected":""}>${t}</option>`).join("")}</select><label for="mae">Nome da mãe</label><input id="mae" name="mae" autocomplete="off" value="${esc(a?.mae)}"><label for="pai">Nome do pai</label><input id="pai" name="pai" autocomplete="off" value="${esc(a?.pai)}"><label for="rs">Responsável (usuário no app)</label><input id="rs" name="resp" value="${esc(a?.resp)}"><label for="mv">Valor da mensalidade (R$)</label><input id="mv" name="mensal" inputmode="decimal" ${a?"":'data-auto="1"'} value="${(a?mensalDe(a):VAL[TURMAS[0]]).toFixed(2).replace(".",",")}"><label for="tl">Telefone de contato</label><input id="tl" name="tel" type="tel" inputmode="tel" placeholder="(21) 99999-9999" value="${esc(a?.tel)}"><label for="en">Endereço</label><input id="en" name="end" autocomplete="off" placeholder="Rua, número, bairro, cidade" value="${esc(a?.end)}"><label for="ob2">Observações</label><textarea id="ob2" name="obs" style="min-height:70px" placeholder="Alergias, restrições, autorizados a buscar, etc.">${esc(a?.obs)}</textarea><label for="mt">Matrícula</label><input id="mt" value="${esc(a?a.mat:mat)}" readonly style="background:var(--cream);text-align:center;letter-spacing:.12em"><p class="sm">${a?"A matrícula não pode ser alterada.":"Gerada com as iniciais da escola, ano e número sequencial. Será o login e a senha inicial do responsável."}</p>`;
 }
 function proximaMat(){
-  const ano=String(new Date().getFullYear());
-  const ex=Math.max(0,...db.alunos.filter(a=>a.mat.startsWith(ano+"-")).map(a=>parseInt(a.mat.slice(5),10)||0));
-  const n=Math.max(ex,db.seq[ano]||0)+1;
-  return{ano,n,mat:ano+"-"+String(n).padStart(4,"0")};
+  const ano=String(new Date().getFullYear()),prefix=schoolCode||siglaEscola(schoolName),chave=prefix+ano,head=chave+"-";
+  const ex=Math.max(0,...db.alunos.filter(a=>String(a.mat||"").startsWith(head)).map(a=>{const sufixo=String(a.mat).slice(head.length),n=Number(sufixo);return sufixo!==""&&Number.isSafeInteger(n)&&n>=0?n:0}));
+  const n=Math.max(ex,db.seq[chave]||0)+1;
+  return{ano:chave,n,mat:head+String(n).padStart(4,"0")};
 }
 function comprimir(file,cb){
   const r=new FileReader();
@@ -459,7 +643,7 @@ const slug=s=>String(s).normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0
 const ordAl=l=>[...l].sort((x,y)=>TURMAS.indexOf(x.turma)-TURMAS.indexOf(y.turma)||x.nome.localeCompare(y.nome,"pt-BR"));
 const DOCCSS="body{font:13px/1.45 Arial,Helvetica,sans-serif;color:#222;margin:0;padding:18px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:18px 0 6px;border-bottom:2px solid #e05a47;padding-bottom:3px}.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #e05a47;padding-bottom:8px;margin-bottom:6px}.top small{color:#666}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 7px;border:1px solid #ddd;vertical-align:top}th{background:#faf3e3;font-weight:700}.kv th{width:28%}.ficha{page-break-after:always}.ficha:last-child{page-break-after:auto}.num{text-align:right}@page{margin:12mm}";
 const docHTML=(titulo,corpo)=>`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${DOCCSS}</style></head><body>${corpo}</body></html>`;
-const cab=(t,sub)=>`<div class="top"><div><h1>Recreação Baby</h1><small>${esc(sub)}</small></div><div style="text-align:right"><b>${esc(t)}</b><br><small>Emitido em ${new Date().toLocaleDateString("pt-BR")}</small></div></div>`;
+const cab=(t,sub)=>`<div class="top"><div><h1>${esc(schoolName||"Recreação Baby")}</h1><small>${esc(sub)}</small></div><div style="text-align:right"><b>${esc(t)}</b><br><small>Emitido em ${new Date().toLocaleDateString("pt-BR")}</small></div></div>`;
 function fichaHTML(a){
   const F=db.fin.filter(f=>f.aluno===a.id).sort((x,y)=>x.venc.localeCompare(y.venc)),b=db.bol[a.id]||{},ar=b.areas||{},dc=b.disc||{},nt=b.notas||{},DS=discDe(a.turma);
   const kv=(k,v)=>`<tr><th>${k}</th><td>${TXT(v)}</td></tr>`;
@@ -510,7 +694,8 @@ $("#pg").onclick=e=>{
   const t=e.target.closest("[data-a]");if(!t)return;const i=t.dataset.i,a=t.dataset.a;
   if(a==="padd"){const ti=$("#pt").value.trim();if(!ti)return;db.posts.push({id:uid(),data:hojeISO(),titulo:ti,turma:$("#pu").value,ic:$("#pi").value,txt:$("#px").value.trim()})}
   else if(a==="pdel")db.posts=db.posts.filter(p=>p.id!==i);
-  else if(a==="eadd"){const ti=$("#et").value.trim();if(!ti||!$("#ed").value)return;db.eventos.push({id:uid(),data:$("#ed").value,titulo:ti,turma:$("#eu").value,txt:$("#ex").value.trim()})}
+  else if(a==="eadd"){const ti=$("#et").value.trim();if(!ti||!$("#ed").value)return;db.eventos.push({id:uid(),data:$("#ed").value,titulo:ti,turma:$("#eu").value,tipo:$("#ety").value,txt:$("#ex").value.trim()})}
+  else if(a==="eimport"){const padroes=eventosPadraoAno(anoCalendario),presentes=new Set(db.eventos.map(e=>`${e.data}|${String(e.titulo||"").trim().toLocaleLowerCase("pt-BR")}`)),novos=padroes.filter(e=>!presentes.has(`${e.data}|${String(e.titulo||"").trim().toLocaleLowerCase("pt-BR")}`));if(!novos.length){aviso=`As datas sugeridas de ${anoCalendario} já estão cadastradas.`}else{db.eventos.push(...novos);save();aviso=`${novos.length} datas sugeridas de ${anoCalendario} foram salvas no calendário da escola.`}draw();return}
   else if(a==="edel")db.eventos=db.eventos.filter(p=>p.id!==i);
   else if(a==="bsave"){const areas={};document.querySelectorAll("[data-ar]").forEach(s=>areas[s.dataset.ar]=s.value);const disc={...(db.bol[selAl]?.disc||{})};document.querySelectorAll("[data-dc]").forEach(s=>disc[s.dataset.dc]=s.value);const notas={...(db.bol[selAl]?.notas||{})};document.querySelectorAll("[data-nt]").forEach(i=>{const r=i.dataset.nt;(notas[r]=notas[r]||['','','',''])[+i.dataset.k]=i.value===""?"":Math.min(10,Math.max(0,parseFloat(i.value)||0))});db.bol[selAl]={areas,disc,notas,obs:$("#ob").value,ruid:aluno(selAl)?.uid};save();$("#ok").textContent="Boletim salvo.";return}
   else if(a==="dadd"){
@@ -548,15 +733,15 @@ $("#pg").onclick=e=>{
       comprimir(fl,d=>{if(!d){$("#de").textContent="Não foi possível ler essa imagem.";return}img=d;$("#cp").src=d;$("#cp").classList.remove("hide")})};
     return;
   }
-  else if(a==="anew"){const p=proximaMat();return dlg(formAluno(null,p.mat),v=>{if(!v.nome||!v.resp)return"Informe o nome da criança e do responsável.";if(!v.turno)return"Escolha o turno: manhã, tarde ou integral.";const m=money(v.mensal);if(!(m>0))return"Informe o valor da mensalidade (ex.: 1.350,00).";v.mensal=m;const q=proximaMat(),id=uid();contaResp({id,mat:q.mat,resp:v.resp}).then(ruid=>{db.seq[q.ano]=q.n;db.alunos.push({id,...v,mat:q.mat,uid:ruid});mesesDe().forEach(ms=>db.fin.push({id:uid(),aluno:id,ruid,mes:ms,valor:m,venc:ms+"-10",pago:false}));aviso=`Aluno cadastrado! A matrícula ${q.mat} é o login e a senha de ${v.resp} no app.`;save();draw()}).catch(e=>{console.error(e);alert("Não foi possível criar o acesso do responsável ("+(e.code||e.message)+"). Tente novamente.")})},"Cadastrar")}
+  else if(a==="anew"){const p=proximaMat();return dlg(formAluno(null,p.mat),v=>{if(!v.nome||!v.resp)return"Informe o nome da criança e do responsável.";if(!v.turno)return"Escolha o turno: manhã, tarde ou integral.";const m=money(v.mensal);if(!(m>0))return"Informe o valor da mensalidade (ex.: 1.350,00).";v.mensal=m;const q=proximaMat(),id=uid();contaResp({id,mat:q.mat,resp:v.resp},schoolId).then(ruid=>{db.seq[q.ano]=q.n;db.alunos.push({id,...v,mat:q.mat,uid:ruid});mesesDe().forEach(ms=>db.fin.push({id:uid(),aluno:id,ruid,mes:ms,valor:m,venc:ms+"-10",pago:false}));aviso=`Aluno cadastrado! A matrícula ${q.mat} é o login e a senha inicial de ${v.resp}; ela pode ser alterada no botão “Alterar senha”.`;save();draw()}).catch(e=>{console.error(e);alert("Não foi possível criar o acesso do responsável ("+(e.code||e.message)+"). Tente novamente.")})},"Cadastrar")}
   else if(a==="aed"){const x=aluno(i);return dlg(formAluno(x,x.mat),v=>{if(!v.nome||!v.resp)return"Informe o nome da criança e do responsável.";const m=money(v.mensal);if(!(m>0))return"Informe o valor da mensalidade (ex.: 1.350,00).";v.mensal=m;db.fin.filter(f=>f.aluno===x.id&&!f.pago&&f.comp?.st!=="pend").forEach(f=>f.valor=m);Object.assign(x,v);save();draw()})}
-  else if(a==="adel"){const x=aluno(i);if(!confirm(`Excluir ${x.nome}? Mensalidades e boletim também serão removidos.`))return;if(x.uid)deleteDoc(doc(fs,"resp",x.uid)).catch(erro);db.alunos=db.alunos.filter(y=>y!==x);db.fin=db.fin.filter(f=>f.aluno!==i);delete db.bol[i]}
+  else if(a==="adel"){const x=aluno(i);if(!confirm(`Excluir ${x.nome}? Mensalidades e boletim também serão removidos.`))return;if(x.uid)deleteDoc(memberDoc(schoolId,x.uid)).catch(erro);db.alunos=db.alunos.filter(y=>y!==x);db.fin=db.fin.filter(f=>f.aluno!==i);delete db.bol[i]}
   save();draw();
 };
 document.addEventListener("input",e=>{const n=e.target;if(n.dataset&&n.dataset.nt){const r=n.dataset.nt,arr=[...document.querySelectorAll("[data-nt]")].filter(i=>i.dataset.nt===r).map(i=>i.value),m=mediaNotas(arr),el=[...document.querySelectorAll("[data-med]")].find(x=>x.dataset.med===r);if(el){el.textContent=m.v==null?"–":fmtNota(m.v);el.classList.toggle("par",m.parcial)}return}if(e.target.id!=="tl")return;const d=e.target.value.replace(/\D/g,"").slice(0,11);e.target.value=d.length>10?d.replace(/(\d{2})(\d{5})(\d{4})/,"($1) $2-$3"):d.length>6?d.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):d.length>2?d.replace(/(\d{2})(\d+)/,"($1) $2"):d});
 document.addEventListener("change",e=>{if(e.target.name!=="turma")return;const ds=$("#dsc");if(ds)ds.textContent="📚 Disciplinas: "+(discDe(e.target.value).join(", ")||"nenhuma");const m=$("#mv");if(m&&m.dataset.auto)m.value=(VAL[e.target.value]||0).toFixed(2).replace(".",",")});
-document.addEventListener("input",e=>{if(e.target.id==="mv")delete e.target.dataset.auto});
-$("#pg").onchange=e=>{if(e.target.id==="bs"){selAl=e.target.value;draw()}};
+document.addEventListener("input",e=>{if(e.target.id==="mv")delete e.target.dataset.auto;if(e.target.id==="sn"){const c=$("#sc");if(c&&!c.dataset.custom)c.value=siglaEscola(e.target.value)}if(e.target.id==="sc")e.target.dataset.custom="1";});
+$("#pg").onchange=e=>{if(e.target.id==="bs"){selAl=e.target.value;draw()}else if(e.target.id==="eyear"){anoCalendario=parseInt(e.target.value,10)||new Date().getFullYear();draw()}};
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}

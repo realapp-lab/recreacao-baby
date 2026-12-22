@@ -1,58 +1,126 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function logado() { return request.auth != null; }
-    function ehDirecao() {
-      return logado() && exists(/databases/$(database)/documents/dir/$(request.auth.uid));
+    function signedIn() { return request.auth != null; }
+    function schoolPath(schoolId) {
+      return /databases/$(database)/documents/schools/$(schoolId);
     }
-    function ehResp() {
-      return logado() && exists(/databases/$(database)/documents/resp/$(request.auth.uid));
+    function memberPath(schoolId, uid) {
+      return /databases/$(database)/documents/schools/$(schoolId)/members/$(uid);
+    }
+    function schoolOwner(schoolId) {
+      return signedIn() && request.auth.uid == schoolId && exists(schoolPath(schoolId));
+    }
+    function schoolParent(schoolId) {
+      return signedIn() && exists(memberPath(schoolId, request.auth.uid))
+        && get(memberPath(schoolId, request.auth.uid)).data.role == 'parent';
+    }
+    function legacyDirector() {
+      return signedIn() && exists(/databases/$(database)/documents/dir/$(request.auth.uid));
+    }
+    function legacyParent() {
+      return signedIn() && exists(/databases/$(database)/documents/resp/$(request.auth.uid));
     }
 
-    // Segredo da escola (config/escola, campo "codigo"): nunca legível pelo app.
-    match /config/{doc} { allow read, write: if false; }
+    // Consulta pública pontual por sigla, para descobrir a escola a partir da matrícula.
+    // Não permite listar instituições nem alterar os códigos fora do cadastro da direção.
+    match /school_codes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.schoolId == request.auth.uid
+        && request.resource.data.schoolCode == code
+        && getAfter(schoolPath(request.auth.uid)).data.schoolCode == code
+        && getAfter(schoolPath(request.auth.uid)).data.ownerUid == request.auth.uid;
+      allow update, delete: if false;
+    }
 
-    // Contas da direção: só nascem com e-mail/senha E com o código correto.
+    match /school_lookup/{email} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.schoolId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && getAfter(schoolPath(request.auth.uid)).data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.schoolId == request.auth.uid;
+    }
+
+    match /schools/{schoolId} {
+      allow get: if schoolOwner(schoolId);
+      allow list: if false;
+      allow create: if signedIn() && request.auth.uid == schoolId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+      allow update: if schoolOwner(schoolId)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.email == resource.data.email
+        && (!('schoolCode' in request.resource.data) || request.resource.data.schoolCode is string);
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow get: if schoolOwner(schoolId) || (signedIn() && request.auth.uid == memberUid);
+        allow list: if schoolOwner(schoolId);
+        allow create, update: if schoolOwner(schoolId)
+          && request.resource.data.id == memberUid
+          && request.resource.data.schoolId == schoolId
+          && request.resource.data.role == 'parent';
+        allow delete: if schoolOwner(schoolId);
+      }
+
+      match /{bucket}/{itemId} {
+        function parentCanRead() {
+          return schoolParent(schoolId) && (
+            (bucket == 'alunos' && resource.data.uid == request.auth.uid)
+            || ((bucket == 'fin' || bucket == 'bol') && resource.data.ruid == request.auth.uid)
+            || (bucket == 'posts' || bucket == 'eventos' || bucket == 'disc')
+          );
+        }
+        allow read: if schoolOwner(schoolId) || parentCanRead();
+        allow create: if schoolOwner(schoolId)
+          && bucket in ['alunos', 'fin', 'bol', 'posts', 'eventos', 'disc', 'meta'];
+        allow update: if schoolOwner(schoolId)
+          || (bucket == 'fin' && schoolParent(schoolId)
+            && resource.data.ruid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comp']));
+        allow delete: if schoolOwner(schoolId);
+      }
+    }
+
+    // Compatibilidade para a cópia da instalação antiga: só a antiga direção lê os dados de origem.
     match /dir/{uid} {
-      allow read: if logado() && (request.auth.uid == uid || ehDirecao());
-      allow create: if logado() && request.auth.uid == uid
-        && request.auth.token.firebase.sign_in_provider == 'password'
-        && request.resource.data.codigo == get(/databases/$(database)/documents/config/escola).data.codigo;
-      allow update, delete: if ehDirecao();
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
     }
-
-    // Contas dos responsáveis: criadas pela direção ao cadastrar o aluno.
     match /resp/{uid} {
-      allow read: if logado() && (request.auth.uid == uid || ehDirecao());
-      allow write: if ehDirecao();
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
     }
-
-    // Cada responsável lê apenas o aluno, as mensalidades e o boletim vinculados à sua conta.
     match /alunos/{id} {
-      allow read: if ehDirecao() || (ehResp() && resource.data.uid == request.auth.uid);
-      allow write: if ehDirecao();
+      allow read: if legacyDirector() || (legacyParent() && resource.data.uid == request.auth.uid);
+      allow write: if false;
     }
     match /bol/{id} {
-      allow read: if ehDirecao() || (ehResp() && resource.data.ruid == request.auth.uid);
-      allow write: if ehDirecao();
+      allow read: if legacyDirector() || (legacyParent() && resource.data.ruid == request.auth.uid);
+      allow write: if false;
     }
     match /fin/{id} {
-      allow read: if ehDirecao() || (ehResp() && resource.data.ruid == request.auth.uid);
-      allow create, delete: if ehDirecao();
-      allow update: if ehDirecao() || (ehResp() && resource.data.ruid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comp']));
+      allow read: if legacyDirector() || (legacyParent() && resource.data.ruid == request.auth.uid);
+      allow create, delete: if false;
+      allow update: if legacyParent() && resource.data.ruid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comp']);
     }
-
-    // Agenda e calendário: direção e responsáveis leem; só a direção grava.
     match /posts/{id} {
-      allow read: if ehDirecao() || ehResp();
-      allow write: if ehDirecao();
+      allow read: if legacyDirector() || legacyParent();
+      allow write: if false;
     }
     match /eventos/{id} {
-      allow read: if ehDirecao() || ehResp();
-      allow write: if ehDirecao();
+      allow read: if legacyDirector() || legacyParent();
+      allow write: if false;
     }
-    match /meta/{id} { allow read, write: if ehDirecao(); }
+    match /disc/{id} { allow read: if legacyDirector(); allow write: if false; }
+    match /meta/{id} { allow read: if legacyDirector(); allow write: if false; }
+    match /config/{id} { allow read, write: if false; }
   }
 }
