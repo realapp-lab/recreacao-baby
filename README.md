@@ -1,4 +1,4 @@
-# Recreação Baby — aplicativo para várias instituições
+# Gestão Escolar — aplicativo para várias instituições
 
 Aplicativo web/PWA de agenda escolar, calendário, boletim pedagógico, mensalidades e comunicação com famílias. Cada instituição se cadastra com a própria conta de direção e mantém seus registros separados no Firestore.
 

@@ -1,4 +1,4 @@
-# Recreação Baby — várias escolas
+# Gestão Escolar — várias instituições
 
 ## Preparação e publicação
 

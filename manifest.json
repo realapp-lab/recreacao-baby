@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Recreação Baby — Escola Infantil",
-  "short_name": "Recreação Baby",
-  "description": "Agenda, boletim e mensalidades da escola infantil.",
+  "name": "Gestão Escolar",
+  "short_name": "Gestão Escolar",
+  "description": "Agenda, calendário, boletim e mensalidades escolares.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

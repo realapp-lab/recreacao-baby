@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recreação Baby — Escola Infantil</title>
+<title>Gestão Escolar</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="description" content="Agenda, boletim e mensalidades da escola infantil.">
+<meta name="description" content="Agenda, calendário, boletim e mensalidades escolares.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Recreação Baby">
-<meta property="og:title" content="Recreação Baby — Escola Infantil">
-<meta property="og:description" content="Agenda, boletim e mensalidades da escola infantil.">
+<meta property="og:site_name" content="Gestão Escolar">
+<meta property="og:title" content="Gestão Escolar">
+<meta property="og:description" content="Agenda, calendário, boletim e mensalidades escolares.">
 <meta property="og:url" content="https://realapp-lab.github.io/recreacao-baby/">
 <meta property="og:image" content="https://realapp-lab.github.io/recreacao-baby/icons/icon-512.png">
 <meta property="og:image:width" content="512">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#e05a47">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Recreação Baby">
+<meta name="apple-mobile-web-app-title" content="Gestão Escolar">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,8 +44,10 @@ button{cursor:pointer}
 .box h2{font-size:1.5rem}
 .sm{color:var(--mute);font-size:.92rem}
 .logo{display:flex;align-items:center;gap:12px}
-.logo .brandmark{width:48px;height:48px;object-fit:contain;flex:none;border-radius:10px;background:#fff}
-.logo b{display:block;font-family:Poppins;font-size:1.1rem;line-height:1.15}
+.logo .brandmark{width:104px;height:104px;object-fit:contain;flex:none;border-radius:10px;background:#fff}
+.logo b{display:block;font-family:Poppins;font-size:1.45rem;line-height:1.15}
+.app-logo .brandmark{width:64px;height:64px}
+.app-logo b{font-size:1.05rem}
 .logo small{color:var(--or);font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
 label{display:block;font-weight:500;margin:12px 0 4px}
 input,select,textarea{width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:#fff}
@@ -130,7 +132,7 @@ button:disabled{opacity:.6;cursor:wait}
 
 <section id="login">
   <div class="l-left grad">
-    <div class="logo"><img class="brandmark" src="icons/logo-escola.png" alt=""><div><b>Recreação Baby</b><small>Escola infantil</small></div></div>
+    <div class="logo"><img class="brandmark" src="icons/logo-escola.png" alt=""><div><b>Gestão Escolar</b></div></div>
     <div><h1>Onde a infância floresce com carinho 💛</h1>
     <p>Acompanhe a agenda do seu pequeno, o boletim pedagógico e as mensalidades em um só lugar — com todo o cuidado da nossa equipe.</p>
     <p style="font-size:2rem;margin:14px 0 0">🎈 📚 ✨</p></div>
@@ -149,13 +151,12 @@ button:disabled{opacity:.6;cursor:wait}
       <button class="ghost w" id="esq" type="button">Esqueci a senha (direção)</button>
     </div>
     <button class="pri inst" type="button" style="width:100%;max-width:450px">📲 Instalar o app</button>
-    <p class="sm">Recreação Baby • Educação Infantil desde 2015</p>
   </div>
 </section>
 
 <div id="app" class="hide">
   <header>
-    <div class="logo"><img class="brandmark" src="icons/logo-escola.png" alt="" style="width:36px;height:36px"><div><b id="schoolBrand" style="font-size:.95rem">Recreação Baby</b></div></div>
+    <div class="logo app-logo"><img class="brandmark" src="icons/logo-escola.png" alt=""><div><b id="schoolBrand">Gestão Escolar</b></div></div>
     <nav id="nav"></nav>
     <span class="pill" id="who"></span>
     <button class="ghost inst hide" type="button">📲 Instalar</button>
@@ -506,7 +507,7 @@ const PAGES=[["inicio","🏠 Início"],["agenda","✨ Agenda"],["calendario","�
 function draw(){
   $("#who").innerHTML=esc(U.nome)+`<span class="badge">${dir()?"Diretoria":"Responsável"}</span>`;
   $("#changePw").classList.toggle("hide",dir());
-  $("#schoolBrand").textContent=schoolName||"Recreação Baby";
+  $("#schoolBrand").textContent="Gestão Escolar";
   $("#nav").innerHTML=PAGES.filter(p=>dir()||!p[2]).map(p=>`<button class="${p[0]===pg?"on":""}" data-g="${p[0]}">${p[1]}${p[0]==="financeiro"&&pendentes()?`<span class="badge">${pendentes()}</span>`:""}</button>`).join("");
   $("#pg").innerHTML=({inicio,agenda,calendario,boletim,financeiro,alunos,painel,disciplinas})[pg]();
 }
