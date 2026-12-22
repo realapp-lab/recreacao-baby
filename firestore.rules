@@ -46,7 +46,9 @@ service cloud.firestore {
     }
 
     match /schools/{schoolId} {
-      allow get: if schoolOwner(schoolId);
+      // Permite ao app consultar o próprio UID para distinguir direção de responsável.
+      // Se não existir escola com esse UID, a consulta retorna inexistente sem expor escolas alheias.
+      allow get: if schoolOwner(schoolId) || (signedIn() && request.auth.uid == schoolId);
       allow list: if false;
       allow create: if signedIn() && request.auth.uid == schoolId
         && request.resource.data.ownerUid == request.auth.uid
@@ -71,10 +73,12 @@ service cloud.firestore {
 
       match /{bucket}/{itemId} {
         function parentCanRead() {
-          return schoolParent(schoolId) && (
+          return signedIn() && (
+            // Dados individuais só podem ser lidos pelo UID gravado no próprio registro.
             (bucket == 'alunos' && resource.data.uid == request.auth.uid)
             || ((bucket == 'fin' || bucket == 'bol') && resource.data.ruid == request.auth.uid)
-            || (bucket == 'posts' || bucket == 'eventos' || bucket == 'disc')
+            // Conteúdo compartilhado continua exigindo vínculo ativo à escola.
+            || (schoolParent(schoolId) && (bucket == 'posts' || bucket == 'eventos' || bucket == 'disc'))
           );
         }
         allow read: if schoolOwner(schoolId) || parentCanRead();
