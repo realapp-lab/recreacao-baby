@@ -112,6 +112,36 @@ th{font-size:.8rem;color:var(--mute);font-weight:700}
 .ns input,.ns span.nv{width:64px;padding:9px 6px;text-align:center}.ns span.nv{display:block;border:1px solid var(--line);border-radius:999px;background:#fff}
 .med{text-align:center;font-weight:700;padding:9px 6px;border-radius:999px;background:var(--cream);border:1px solid #fbefb8}.med.par{opacity:.6}
 .nh{display:grid;grid-template-columns:1fr auto 84px;gap:10px;font-size:.72rem;color:var(--mute);margin-top:6px}.nh .ns span{width:64px;text-align:center}.nh .ns{gap:6px}.nh span:last-child{text-align:center}
+
+/* Calendário interativo: visualizações mensal, semanal, anual e diária */
+.cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 12px}
+.cal-nav,.cal-views{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cal-nav button,.cal-views button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-weight:600}
+.cal-nav button:hover,.cal-views button:hover{background:var(--cream)}
+.cal-views button.on{background:#ffe9e5;border-color:#ffd2ca;color:var(--coral2)}
+.cal-title{font:700 1.15rem Poppins,system-ui,sans-serif;text-transform:capitalize;min-width:160px}
+.cal-month{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cal-weekdays,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-weekdays{background:#fffaf0;border-bottom:1px solid var(--line)}
+.cal-weekdays span{text-align:center;color:var(--mute);font-size:.78rem;font-weight:700;padding:9px 2px}
+.cal-cell{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;min-width:0;background:#fff}
+.cal-cell:nth-child(7n){border-right:0}
+.cal-cell.other-month{background:#fcfbf7;color:#aaa}
+.cal-cell.today{background:#fff7e2}
+.cal-cell.selected{box-shadow:inset 0 0 0 2px var(--coral)}
+.cal-date{display:grid;place-items:center;width:29px;height:29px;border:0;border-radius:50%;background:transparent;font-weight:700;padding:0}
+.cal-cell.today .cal-date{background:var(--coral);color:white}
+.cal-chip{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;border-radius:7px;padding:3px 5px;margin-top:3px;font-size:.71rem;font-weight:700;background:var(--blue);color:var(--blueT)}
+.cal-chip.holiday{background:var(--pink);color:var(--pinkT)}.cal-chip.break{background:var(--yel);color:var(--yelT)}.cal-chip.commemorative{background:var(--green);color:var(--greenT)}
+.cal-more{font-size:.68rem;color:var(--mute);padding:3px 4px}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cal-week-col{min-height:220px;padding:9px;border-right:1px solid var(--line);background:#fff;min-width:0}.cal-week-col:last-child{border-right:0}.cal-week-col.today{background:#fff7e2}
+.cal-week-head{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:8px;color:var(--mute);font-size:.78rem}.cal-week-head button{border:0;background:none;font-weight:700;border-radius:50%;width:30px;height:30px}.cal-week-col.today .cal-week-head button{background:var(--coral);color:#fff}
+.cal-day-view{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}.cal-day-heading{font:700 1rem Poppins,system-ui,sans-serif;text-transform:capitalize;margin-bottom:10px}
+.cal-year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cal-mini{border:1px solid var(--line);border-radius:16px;padding:10px;background:#fff;min-width:0}.cal-mini-title{display:block;width:100%;text-align:left;border:0;background:none;font:700 .95rem Poppins,system-ui,sans-serif;text-transform:capitalize;padding:3px 4px 8px;color:var(--ink)}.cal-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal-mini-grid span,.cal-mini-grid button{display:grid;place-items:center;min-width:0;height:24px;font-size:.68rem}.cal-mini-grid span{color:var(--mute);font-weight:700}.cal-mini-grid button{border:0;background:transparent;border-radius:50%;padding:0}.cal-mini-grid button:hover{background:var(--cream)}.cal-mini-grid button.has-event{background:#ffe1e6;color:var(--pinkT);font-weight:800}.cal-mini-grid button.today{outline:1px solid var(--coral)}
+@media(max-width:820px){.cal-cell{min-height:90px;padding:3px}.cal-chip{font-size:.64rem;padding:2px 3px}.cal-week{grid-template-columns:1fr}.cal-week-col{min-height:0;border-right:0;border-bottom:1px solid var(--line)}.cal-week-col:last-child{border-bottom:0}.cal-year{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cal-cell{min-height:58px;padding:2px}.cal-weekdays span{font-size:.68rem}.cal-date{width:25px;height:25px;font-size:.8rem}.cal-chip{height:8px;padding:0;font-size:0;border-radius:99px}.cal-more{font-size:0;padding:1px}.cal-toolbar{align-items:flex-start}.cal-title{min-width:100%;order:-1}.cal-nav button,.cal-views button{padding:7px 10px;font-size:.82rem}.cal-year{grid-template-columns:1fr 1fr;gap:8px}.cal-mini{padding:7px}.cal-mini-grid span,.cal-mini-grid button{height:21px;font-size:.62rem}}
+
 @media(max-width:820px){.nrow,.nh{grid-template-columns:1fr}.nh{display:none}.ns input,.ns span.nv{width:100%}.ns{width:100%}.ns>div{flex:1}}
 .area{display:grid;grid-template-columns:1fr 200px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -243,7 +273,7 @@ const hojeISO=()=>new Date().toISOString().slice(0,10);
 const mesNome=m=>["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+m.slice(5,7)-1]+"/"+m.slice(0,4);
 
 const sha=async(value)=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value))))].map(b=>b.toString(16).padStart(2,"0")).join("");
-let db={alunos:[],fin:[],bol:{},seq:{},posts:[],eventos:[],disc:[]},U=null,pg="inicio",selAl=null,aviso="",pronto=false,anoCalendario=new Date().getFullYear();
+let db={alunos:[],fin:[],bol:{},seq:{},posts:[],eventos:[],disc:[]},U=null,pg="inicio",selAl=null,aviso="",pronto=false,anoCalendario=new Date().getFullYear(),calView="month",calDate=new Date();
 
 /* ===== Banco de dados: Firebase Firestore (coleções alunos, fin, posts, eventos, dir, bol + meta/seq) ===== */
 const COLS=["alunos","fin","posts","eventos","bol","disc"];
@@ -541,16 +571,43 @@ function agenda(){
   const L=db.posts.filter(visivel).sort((a,b)=>b.data.localeCompare(a.data));
   return`<section class="card"><div class="hd"><h2>✨ Agenda</h2></div>${dir()?`<div class="row"><div><label for="pt">Título</label><input id="pt"></div><div><label for="pu">Turma</label><select id="pu"><option>Geral</option>${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select></div><div><label for="pi">Ícone</label><select id="pi">${ICONES.map(i=>`<option>${i}</option>`).join("")}</select></div></div><label for="px">Recado</label><textarea id="px"></textarea><p><button class="pri" data-a="padd">Publicar na agenda</button></p>`:""}${L.map(p=>postHTML(p,dir())).join("")||empty("Nada publicado ainda.")}</section>`;
 }
+function calDateISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function calFormat(d,opts){return new Intl.DateTimeFormat("pt-BR",opts).format(d)}
+function calAddDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function calMonthEvents(L,d){const iso=calDateISO(d);return L.filter(e=>e.data===iso).sort((a,b)=>String(a.titulo||"").localeCompare(String(b.titulo||""),"pt-BR"))}
+function calEventClass(e){const t=e.tipo||"";return t.includes("Feriado")?"holiday":t.includes("Recesso")?"break":t.toLocaleLowerCase("pt-BR").includes("comemorativa")?"commemorative":""}
+function calCellEvents(events,iso,limit=2){return events.slice(0,limit).map(e=>`<button class="cal-chip ${calEventClass(e)}" type="button" data-cal-day="${iso}" title="${esc(e.titulo)}">${esc(e.titulo)}</button>`).join("")+(events.length>limit?`<div class="cal-more">+${events.length-limit} mais</div>`:"")}
+function calMonthGrid(L,y,m,mini=false){
+  const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset),days=[];
+  const count=mini?42:42;
+  for(let i=0;i<count;i++)days.push(calAddDays(start,i));
+  const isoToday=hojeISO(),selected=calDateISO(calDate),weekheads=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+  if(mini){return`<div class="cal-mini"><button class="cal-mini-title" type="button" data-cal-month="${y}-${m}">${calFormat(first,{month:"long"})}</button><div class="cal-mini-grid">${weekheads.map(x=>`<span>${x[0]}</span>`).join("")}${days.map(d=>{if(d.getMonth()!==m)return`<span></span>`;const iso=calDateISO(d),ev=calMonthEvents(L,d);return`<button type="button" class="${ev.length?"has-event ":""}${iso===isoToday?"today":""}" data-cal-day="${iso}" title="${ev.length?esc(ev.map(x=>x.titulo).join(", ")):"Abrir dia"}">${d.getDate()}</button>`}).join("")}</div></div>`}
+  return`<div class="cal-month"><div class="cal-weekdays">${weekheads.map(x=>`<span>${x}</span>`).join("")}</div><div class="cal-grid">${days.map(d=>{const iso=calDateISO(d),ev=calMonthEvents(L,d);return`<div class="cal-cell ${d.getMonth()!==m?"other-month":""} ${iso===isoToday?"today":""} ${iso===selected?"selected":""}"><button type="button" class="cal-date" data-cal-day="${iso}" aria-label="Abrir ${calFormat(d,{day:"numeric",month:"long"})}">${d.getDate()}</button>${calCellEvents(ev,iso,2)}</div>`}).join("")}</div></div>`
+}
 function calendario(){
   const anoAtual=new Date().getFullYear(),anos=new Set([anoAtual-1,anoAtual,anoAtual+1,anoAtual+2,anoAtual+3]);
   db.eventos.forEach(e=>{const y=parseInt((e.data||"").slice(0,4),10);if(Number.isFinite(y))anos.add(y)});
-  if(!anos.has(anoCalendario))anoCalendario=anoAtual;
+  anoCalendario=calDate.getFullYear();if(!anos.has(anoCalendario))anos.add(anoCalendario);
   const opcoes=[...anos].sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===anoCalendario?"selected":""}>${y}</option>`).join("");
   const salvos=db.eventos.filter(e=>(e.data||"").startsWith(String(anoCalendario)+"-")&&visivel(e));
   const chave=e=>`${e.data}|${String(e.titulo||"").trim().toLocaleLowerCase("pt-BR")}`;
   const existentes=new Set(salvos.map(chave));
   const L=[...salvos,...eventosPadraoAno(anoCalendario).filter(e=>!existentes.has(chave(e)))].sort((a,b)=>a.data.localeCompare(b.data)||a.titulo.localeCompare(b.titulo,"pt-BR"));
-  return`<section class="card"><div class="hd"><h2>🗓 Calendário</h2><label style="display:flex;align-items:center;gap:8px;margin:0">Ano <select id="eyear" aria-label="Ano do calendário" style="width:auto;min-width:100px">${opcoes}</select></label></div><p class="sm">Feriados nacionais e datas comemorativas aparecem automaticamente. Carnaval, Paixão de Cristo e Corpus Christi estão marcados como recesso sugerido; datas municipais e calendário próprio da escola precisam ser conferidos.</p>${dir()?`<p><button class="ghost" data-a="eimport">Salvar datas sugeridas de ${anoCalendario} na agenda da escola</button></p><div class="row"><div><label for="et">Evento</label><input id="et"></div><div><label for="ed">Data</label><input id="ed" type="date" value="${hojeISO()}"></div><div><label for="eu">Turma</label><select id="eu"><option>Geral</option>${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select></div></div><div class="row"><div><label for="ety">Categoria</label><select id="ety"><option>Evento escolar</option><option>Feriado</option><option>Data comemorativa</option><option>Recesso escolar</option></select></div></div><label for="ex">Detalhes</label><textarea id="ex" style="min-height:60px"></textarea><p><button class="pri" data-a="eadd">Adicionar evento</button></p>`:""}${L.map(e=>evHTML(e,dir())).join("")||empty("Nenhum evento cadastrado para este ano.")}</section>`;
+  const y=calDate.getFullYear(),m=calDate.getMonth(),title=calView==="year"?String(y):calView==="day"?calFormat(calDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"}):calView==="week"?`${calFormat(calAddDays(calDate,-((calDate.getDay()+6)%7)),{day:"numeric",month:"short"})} – ${calFormat(calAddDays(calDate,6-((calDate.getDay()+6)%7)),{day:"numeric",month:"short",year:"numeric"})}`:calFormat(calDate,{month:"long",year:"numeric"});
+  const views=[["month","Mês"],["week","Semana"],["year","Ano"],["day","Dia"]];
+  let body="";
+  if(calView==="month")body=calMonthGrid(L,y,m);
+  else if(calView==="week"){
+    const start=calAddDays(calDate,-((calDate.getDay()+6)%7));
+    body=`<div class="cal-week">${Array.from({length:7},(_,i)=>{const d=calAddDays(start,i),iso=calDateISO(d),ev=calMonthEvents(L,d);return`<div class="cal-week-col ${iso===hojeISO()?"today":""}"><div class="cal-week-head"><span>${calFormat(d,{weekday:"short"})}</span><button type="button" data-cal-day="${iso}" aria-label="Abrir dia ${dia(iso)}">${d.getDate()}</button></div>${ev.map(e=>`<button type="button" class="cal-chip ${calEventClass(e)}" data-cal-day="${iso}" title="${esc(e.titulo)}">${esc(e.titulo)}</button>`).join("")||`<button type="button" class="ghost" data-cal-day="${iso}">+ Abrir dia</button>`}</div>`}).join("")}</div>`;
+  }else if(calView==="year"){
+    body=`<div class="cal-year">${Array.from({length:12},(_,i)=>calMonthGrid(L,y,i,true)).join("")}</div>`;
+  }else{
+    const ev=calMonthEvents(L,calDate);
+    body=`<div class="cal-day-view"><div class="cal-day-heading">${calFormat(calDate,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>${ev.map(e=>evHTML(e,dir())).join("")||empty("Nenhum aviso ou evento para este dia.")}</div>`;
+  }
+  return`<section class="card"><div class="hd"><h2>🗓 Calendário</h2><label style="display:flex;align-items:center;gap:8px;margin:0">Ano <select id="eyear" aria-label="Ano do calendário" style="width:auto;min-width:100px">${opcoes}</select></label></div><p class="sm">Veja o mês completo e os dias com avisos em destaque. Alterne entre mês, semana, ano ou abra um dia. Feriados locais e o calendário próprio da escola devem ser conferidos.</p>${dir()?`<p><button class="ghost" data-a="eimport">Salvar datas sugeridas de ${anoCalendario} na agenda da escola</button></p><div class="row"><div><label for="et">Evento</label><input id="et"></div><div><label for="ed">Data</label><input id="ed" type="date" value="${hojeISO()}"></div><div><label for="eu">Turma</label><select id="eu"><option>Geral</option>${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select></div></div><div class="row"><div><label for="ety">Categoria</label><select id="ety"><option>Evento escolar</option><option>Feriado</option><option>Data comemorativa</option><option>Recesso escolar</option></select></div></div><label for="ex">Detalhes</label><textarea id="ex" style="min-height:60px"></textarea><p><button class="pri" data-a="eadd">Adicionar evento</button></p>`:""}<div class="cal-toolbar"><div class="cal-nav"><button type="button" data-cal="prev" aria-label="Período anterior">‹</button><button type="button" data-cal="today">Hoje</button><button type="button" data-cal="next" aria-label="Próximo período">›</button></div><div class="cal-title">${title}</div><div class="cal-views">${views.map(([v,n])=>`<button type="button" class="${calView===v?"on":""}" data-cal-view="${v}" aria-pressed="${calView===v}">${n}</button>`).join("")}</div></div>${body}</section>`;
 }
 function fmtNota(v){return(Math.round(v*10)/10).toFixed(1).replace(".",",")}
 function mediaNotas(arr){const v=(arr||[]).filter(x=>x!==""&&x!=null&&!isNaN(parseFloat(x))).map(x=>parseFloat(x));return{v:v.length?v.reduce((p,q)=>p+q,0)/v.length:null,parcial:v.length<4}}
@@ -698,6 +755,10 @@ function fichaDlg(a){
 $("#dlg").addEventListener("close",()=>$("#dlg").classList.remove("wide"));
 $("#pg").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("tc")){e.preventDefault();e.target.click()}};
 $("#pg").onclick=e=>{
+  const view=e.target.closest("[data-cal-view]");if(view){calView=view.dataset.calView;draw();return}
+  const period=e.target.closest("[data-cal]");if(period){if(period.dataset.cal==="today")calDate=new Date();else{const d=new Date(calDate.getFullYear(),calDate.getMonth(),calDate.getDate());if(period.dataset.cal==="prev"){if(calView==="year")d.setFullYear(d.getFullYear()-1);else if(calView==="month")d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-(calView==="week"?7:1))}else if(period.dataset.cal==="next"){if(calView==="year")d.setFullYear(d.getFullYear()+1);else if(calView==="month")d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+(calView==="week"?7:1))}calDate=d}anoCalendario=calDate.getFullYear();draw();return}
+  const month=e.target.closest("[data-cal-month]");if(month){const [yy,mm]=month.dataset.calMonth.split("-").map(Number);calDate=new Date(yy,mm,1);calView="month";anoCalendario=yy;draw();return}
+  const day=e.target.closest("[data-cal-day]");if(day){const [yy,mm,dd]=day.dataset.calDay.split("-").map(Number);calDate=new Date(yy,mm-1,dd);calView="day";anoCalendario=yy;draw();return}
   const g=e.target.closest("[data-g]");if(g){pg=g.dataset.g;draw();return}
   const t=e.target.closest("[data-a]");if(!t)return;const i=t.dataset.i,a=t.dataset.a;
   if(a==="padd"){const ti=$("#pt").value.trim();if(!ti)return;db.posts.push({id:uid(),data:hojeISO(),titulo:ti,turma:$("#pu").value,ic:$("#pi").value,txt:$("#px").value.trim()})}
@@ -749,7 +810,7 @@ $("#pg").onclick=e=>{
 document.addEventListener("input",e=>{const n=e.target;if(n.dataset&&n.dataset.nt){const r=n.dataset.nt,arr=[...document.querySelectorAll("[data-nt]")].filter(i=>i.dataset.nt===r).map(i=>i.value),m=mediaNotas(arr),el=[...document.querySelectorAll("[data-med]")].find(x=>x.dataset.med===r);if(el){el.textContent=m.v==null?"–":fmtNota(m.v);el.classList.toggle("par",m.parcial)}return}if(e.target.id!=="tl")return;const d=e.target.value.replace(/\D/g,"").slice(0,11);e.target.value=d.length>10?d.replace(/(\d{2})(\d{5})(\d{4})/,"($1) $2-$3"):d.length>6?d.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):d.length>2?d.replace(/(\d{2})(\d+)/,"($1) $2"):d});
 document.addEventListener("change",e=>{if(e.target.name!=="turma")return;const ds=$("#dsc");if(ds)ds.textContent="📚 Disciplinas: "+(discDe(e.target.value).join(", ")||"nenhuma");const m=$("#mv");if(m&&m.dataset.auto)m.value=(VAL[e.target.value]||0).toFixed(2).replace(".",",")});
 document.addEventListener("input",e=>{if(e.target.id==="mv")delete e.target.dataset.auto;if(e.target.id==="sn"){const c=$("#sc");if(c&&!c.dataset.custom)c.value=siglaEscola(e.target.value)}if(e.target.id==="sc")e.target.dataset.custom="1";});
-$("#pg").onchange=e=>{if(e.target.id==="bs"){selAl=e.target.value;draw()}else if(e.target.id==="eyear"){anoCalendario=parseInt(e.target.value,10)||new Date().getFullYear();draw()}};
+$("#pg").onchange=e=>{if(e.target.id==="bs"){selAl=e.target.value;draw()}else if(e.target.id==="eyear"){const y=parseInt(e.target.value,10)||new Date().getFullYear();calDate=new Date(y,calDate.getMonth(),Math.min(calDate.getDate(),new Date(y,calDate.getMonth()+1,0).getDate()));anoCalendario=y;draw()}};
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}

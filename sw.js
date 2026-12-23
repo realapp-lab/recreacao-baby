@@ -1,5 +1,5 @@
 /* Recreação Baby PWA — cache do app shell. Ao publicar mudanças, aumente CACHE_VERSION. */
-const CACHE_VERSION = "recreacao-baby-v3";
+const CACHE_VERSION = "gestao-escolar-calendario-v4";
 const APP_SHELL = [
   "./",
   "index.html",
