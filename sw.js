@@ -1,5 +1,5 @@
-/* Gestão Escolar PWA — cache do app shell. Ao publicar mudanças, aumente CACHE_VERSION. */
-const CACHE_VERSION = "gestao-escolar-v9";
+/* Recreação Baby PWA — cache do app shell. Ao publicar mudanças, aumente CACHE_VERSION. */
+const CACHE_VERSION = "recreacao-baby-v3";
 const APP_SHELL = [
   "./",
   "index.html",
@@ -7,8 +7,7 @@ const APP_SHELL = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/maskable-512.png",
-  "icons/apple-touch-icon.png",
-  "icons/logo-escola.png"
+  "icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
